@@ -11,7 +11,7 @@ export async function toggleHomework(id: string, completed: boolean) {
     }
 
     // TODO tarea, actualizar el title
-    const updated = updateHomework(id, { ...homework, completed });
+    const updated = await updateHomework(id, { ...homework, completed });
    
     updateTag("getHomeworks");
     updateTag("getHomeworkById");
@@ -26,7 +26,7 @@ export async function deleteHomework(id: string) {
         throw new Error("Homework not found");
     }
 
-    const deleted = deleteHomeworkFromDB(id);
+    const deleted = await deleteHomeworkFromDB(id);
 
     updateTag("getHomeworks");
     updateTag("getHomeworkById");

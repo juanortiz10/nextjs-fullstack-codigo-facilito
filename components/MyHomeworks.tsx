@@ -3,6 +3,7 @@
 import { Homework } from "@/lib/data";
 import { ReactNode, Suspense, useState, useTransition } from "react";
 import HomeworkItems from "./HomeworkItems";
+import LogoutButton from "./LogoutButton";
 
 const MyHomeworks = ({ children }: { children: ReactNode }) => {
   const [searchText, setSearchText] = useState("");
@@ -64,6 +65,9 @@ const MyHomeworks = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
+      <div className="mb-4 flex justify-end">
+        <LogoutButton />
+      </div>
       <div className="flex gap-3 mb-8">
         <input
           type="text"
