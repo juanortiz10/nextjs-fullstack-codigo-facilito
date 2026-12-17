@@ -5,7 +5,7 @@ import { Homework } from "@/lib/data";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-// Agregar el boton de editar
+// Add the edit button
 
 const HomeworkItems = ({
   homeworks,

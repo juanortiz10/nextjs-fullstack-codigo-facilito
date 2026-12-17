@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Homeworks (Mis Tareas)
 
-## Getting Started
+A small full-stack homework/to-do app built while following the Next.js course from [Código Facilito](https://codigofacilito.com). It uses the **Next.js App Router** (Next 16) with **Cache Components**, **Server Actions**, **Route Handlers**, and **Supabase** for the database and authentication.
 
-First, run the development server:
+## Features
+
+- Email/password sign-up and login with Supabase Auth (`/login`)
+- Protected home page: unauthenticated users are redirected to `/login`
+- List homeworks (server component streamed with `Suspense`)
+- Search homeworks by title (`GET /api/homeworks?title=...`)
+- Create homeworks (`POST /api/homeworks`)
+- Toggle completed / delete homeworks with Server Actions and optimistic UI
+- Session refresh on every request through `proxy.ts` (formerly `middleware.ts`)
+- Tailwind CSS v4 styling with dark mode
+
+## Tech stack
+
+| Area      | Tool                                             |
+| --------- | ------------------------------------------------ |
+| Framework | Next.js 16 (App Router, `cacheComponents: true`) |
+| UI        | React 19, Tailwind CSS 4                         |
+| Backend   | Supabase (Postgres + Auth) via `@supabase/ssr`   |
+| Language  | TypeScript                                       |
+| Linting   | ESLint 9 + `eslint-config-next`                  |
+
+## Getting started
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up Supabase
+
+Create a Supabase project and a `homeworks` table, for example:
+
+```sql
+create table public.homeworks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  completed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+```
+
+Enable Row Level Security and add policies that fit your needs (the app expects authenticated users to be able to select, insert, update, and delete rows). Enable the **Email** auth provider.
+
+### 3. Environment variables
+
+Create a `.env.local` file in the project root:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
+```
+
+`.env*` files are git-ignored.
+
+### 4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You will be redirected to `/login` until you sign in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start the development server |
+| `npm run build` | Build for production         |
+| `npm run start` | Run the production build     |
+| `npm run lint`  | Run ESLint                   |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  layout.tsx                 Root layout (header, footer, fonts)
+  page.tsx                   Protected home page with the homework list
+  login/page.tsx             Login / sign-up form (client component)
+  homeworks/[id]/page.tsx    Homework detail (uses in-memory mock data)
+  api/homeworks/route.ts     GET (list/search) and POST (create) handlers
+  api/homeworks/[id]/        Placeholder for per-item handlers
+components/
+  MyHomeworks.tsx            Search box, add form, results (client)
+  List.tsx                   Server component that fetches homeworks
+  HomeworkItems.tsx          List items with toggle/delete (client)
+  LogoutButton.tsx           Signs out and redirects to /login
+lib/
+  homeworks.ts               Supabase data-access functions
+  actions.ts                 Server Actions: toggleHomework, deleteHomework
+  data.ts                    Homework type + in-memory mock data (early lessons)
+  supabase/server.ts         Supabase client for server components/actions
+  supabase/client.ts         Supabase client for the browser
+  supabase/proxy.ts          Session refresh helper used by proxy.ts
+proxy.ts                     Request proxy that keeps the Supabase session fresh
+next.config.ts               Enables cacheComponents
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Course progress
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The git history follows the course lessons:
 
-## Deploy on Vercel
+1. Next.js basics (routing, layouts)
+2. Server and client components, `Suspense`, caching with `'use cache'`
+3. Server Actions
+4. Database with Supabase
+5. Authentication and session management with Supabase
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Known TODOs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Move sign-in from the client into a Route Handler or Server Action
+- Edit a homework's title
+- Show errors in the UI instead of only logging them
+- `app/homeworks/[id]` still reads from the mock data in `lib/data.ts`
